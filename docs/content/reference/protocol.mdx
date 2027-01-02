@@ -234,6 +234,11 @@ An image job is `{id, kind, reference, running, digest?, error?}`:
 
 - `kind` is `"pull"`, `"push"` or `"build"`, and `reference` the one it was started with.
 - `digest`, once it has succeeded, is that of the image a pull or build left here, as the [images](#images) list it, or of the manifest a push put on the registry.
+  The server keeps the pulled layers under its own manifest. Its digest can differ from the source registry's digest for the manifest or image index.
+  To pin another pull, use the source digest in `reference`, as in `alpine@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc`.
+  A pull by the local digest fails if the source registry has no such manifest.
+  While the server keeps the image, [sandbox creation](#sandboxes) accepts the local digest or the source digest recorded by the pull.
+  The server's [registry](#images) serves the local manifest at its own digest. A pull does not make it available under a different source digest.
 - `error`, once it has failed, is why, for a person to read.
 
 Its log's entries are `{"log": "..."}`, a line of it, and `{"truncated": {}}`, then `{"end": {"digest": "..."}}` or `{"end": {"error": "..."}}`, as the job has them.
